@@ -34,7 +34,7 @@
             outline-offset: 2px;
         }
 
-        /* Splash Screen (Mobile vs Desktop Logos) */
+        /* Splash Screen (Mobile & Desktop) */
         #splashScreen {
             position: fixed;
             inset: 0;
@@ -51,26 +51,23 @@
             visibility: hidden;
             pointer-events: none;
         }
-        .splash-logo-mobile {
+        .splash-logo-img {
             width: 100%;
             height: 100dvh;
             object-fit: cover;
             object-position: center;
             display: block;
         }
-        .splash-logo-desktop {
-            display: none;
-            width: 100%;
-            height: 100vh;
-            object-fit: cover;
-            object-position: center;
-        }
         @media (min-width: 768px) {
-            .splash-logo-mobile { display: none; }
-            .splash-logo-desktop { display: block; }
+            .splash-logo-img {
+                width: auto;
+                max-width: 100vw;
+                height: 100vh;
+                object-fit: contain;
+            }
         }
 
-        /* Full-App Photo Background (Properties Hub, Rooms View & Entire App) */
+        /* Full-App Photo Background */
         .mf-bg {
             background-color: #ECE5D7;
             background-image:
@@ -165,14 +162,12 @@
     <!-- Splash Screen (Mobile & Desktop) -->
     <div id="splashScreen" onclick="dismissSplash()" role="button" tabindex="0" aria-label="เข้าสู่ MF Hotel">
         <img
+            id="splashLogoImg"
             src="https://i.ibb.co/spgq9Jbc/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg"
-            alt="MF Hotel Mobile Splash"
-            class="splash-logo-mobile"
-        >
-        <img
-            src="https://i.ibb.co/21qgXbFP/EC9-BD516-027-F-4131-AC50-378-E134-B4-C6-C.jpg"
-            alt="MF Hotel Desktop Splash"
-            class="splash-logo-desktop"
+            alt="MF Hotel Splash"
+            class="splash-logo-img"
+            decoding="sync"
+            loading="eager"
         >
     </div>
 
@@ -351,7 +346,7 @@
                 </div>
                 <div class="p-3 rounded-2xl bg-white/60 dark:bg-obsidian/75 border border-gold-500/20 flex justify-between items-center">
                     <span id="summaryDurationText" class="text-gray-800 dark:text-gray-200 font-medium">2 ชั่วโมง</span>
-                    <span id="totalPriceText" class="text-lg font-extrabold gold-gradient-text">0 ₭</span>
+                    <span id="totalPriceText" class="text-lg font-extrabold gold-gradient-text">150,000 ₭</span>
                 </div>
                 <div class="p-3 rounded-2xl bg-white/60 dark:bg-obsidian/75 border border-gold-500/20 space-y-2">
                     <label class="block text-gold-700 dark:text-gold-400 font-semibold">แนบรูปสลิปโอนเงิน *</label>
@@ -383,12 +378,14 @@
         const WHATSAPP_NUMBER = "8562092424648";
         const UNLOCK_PIN = "010126";
         const MIN_ROOMS_PER_PROPERTY = 10;
+        const PRICE_2HR_KIP = 150000;
+        const PRICE_NIGHT_KIP = 320000;
         const STORAGE_KEYS = {
-            customer: "mf_hotel_customer_v8",
-            properties: "mf_hotel_properties_v8",
-            bookings: "mf_hotel_bookings_v8",
-            theme: "mf_hotel_theme_v8",
-            avatar: "mf_hotel_avatar_v8"
+            customer: "mf_hotel_customer_v9",
+            properties: "mf_hotel_properties_v9",
+            bookings: "mf_hotel_bookings_v9",
+            theme: "mf_hotel_theme_v9",
+            avatar: "mf_hotel_avatar_v9"
         };
 
         let properties = [];
@@ -415,8 +412,8 @@
                 return {
                     id: `${prefix}-A${n}`,
                     title: isTwin ? `ห้องเตียงคู่ ${prefix}-A${n}` : `ห้องเตียงเดี่ยว ${prefix}-A${n}`,
-                    price2Hr: isTwin ? 45000 : 30000,
-                    priceNight: isTwin ? 200000 : 150000,
+                    price2Hr: PRICE_2HR_KIP,
+                    priceNight: PRICE_NIGHT_KIP,
                     isAvailable: true,
                     expiresAt: null,
                     image: isTwin
@@ -466,6 +463,10 @@
                         const existing = Array.isArray(p.rooms) ? p.rooms : [];
                         p.rooms = existing.concat(createRooms(prefix, MIN_ROOMS_PER_PROPERTY).slice(existing.length));
                     }
+                    p.rooms.forEach(r => {
+                        r.price2Hr = PRICE_2HR_KIP;
+                        r.priceNight = PRICE_NIGHT_KIP;
+                    });
                 });
             } catch {
                 properties = createDefaultProperties();
@@ -776,20 +777,21 @@
         }
 
         function calculatePrice() {
-            if (!selectedRoom) return;
+            const rate2Hr = selectedRoom ? Number(selectedRoom.price2Hr) : PRICE_2HR_KIP;
+            const rateNight = selectedRoom ? Number(selectedRoom.priceNight) : PRICE_NIGHT_KIP;
             if (stayType === "2hours") {
                 const t = document.getElementById("shortCheckInTime").value || "00:00";
                 const [h, m] = t.split(":").map(Number);
                 const outH = (h + 2) % 24;
                 document.getElementById("summaryDurationText").textContent = `2 ชม. (${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")} - ${String(outH).padStart(2, "0")}:${String(m).padStart(2, "0")})`;
-                document.getElementById("totalPriceText").textContent = `${Number(selectedRoom.price2Hr).toLocaleString()} ₭`;
+                document.getElementById("totalPriceText").textContent = `${rate2Hr.toLocaleString()} ₭`;
             } else {
                 const inVal = document.getElementById("checkInDate").value;
                 const outVal = document.getElementById("checkOutDate").value;
                 let nights = 1;
                 if (inVal && outVal) nights = Math.max(1, Math.round((parseLocalDate(outVal) - parseLocalDate(inVal)) / 86400000));
                 document.getElementById("summaryDurationText").textContent = `${nights} คืน (${inVal} → ${outVal})`;
-                document.getElementById("totalPriceText").textContent = `${(nights * Number(selectedRoom.priceNight)).toLocaleString()} ₭`;
+                document.getElementById("totalPriceText").textContent = `${(nights * rateNight).toLocaleString()} ₭`;
             }
         }
 
@@ -826,13 +828,13 @@
 
             let total = 0, detail = "", expiresAt = Date.now() + 2 * 3600 * 1000;
             if (stayType === "2hours") {
-                total = Number(selectedRoom.price2Hr);
+                total = PRICE_2HR_KIP;
                 detail = `ชั่วคราว 2 ชม. (${document.getElementById("shortCheckInTime").value})`;
             } else {
                 const inVal = document.getElementById("checkInDate").value;
                 const outVal = document.getElementById("checkOutDate").value;
                 const nights = Math.max(1, Math.round((parseLocalDate(outVal) - parseLocalDate(inVal)) / 86400000));
-                total = nights * Number(selectedRoom.priceNight);
+                total = nights * PRICE_NIGHT_KIP;
                 const exp = parseLocalDate(outVal);
                 exp.setHours(12, 0, 0, 0);
                 expiresAt = exp.getTime();
@@ -928,8 +930,22 @@
         function openModal(id) { document.getElementById(id).classList.remove("hidden"); }
         function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
+        function armSplashDismiss() {
+            clearTimeout(splashTimer);
+            splashTimer = setTimeout(dismissSplash, 1700);
+        }
+
         window.addEventListener("DOMContentLoaded", () => {
-            splashTimer = setTimeout(dismissSplash, 1600);
+            const splashImg = document.getElementById("splashLogoImg");
+            if (splashImg && splashImg.complete) {
+                armSplashDismiss();
+            } else if (splashImg) {
+                splashImg.addEventListener("load", armSplashDismiss, { once: true });
+                splashImg.addEventListener("error", armSplashDismiss, { once: true });
+                splashTimer = setTimeout(dismissSplash, 3200);
+            } else {
+                armSplashDismiss();
+            }
 
             loadState();
             applyTheme(localStorage.getItem(STORAGE_KEYS.theme) || "light");
