@@ -4,9 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>MF Hotel - Luxury Accommodation</title>
+    <meta name="theme-color" content="#D4AF37">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="MF Hotel">
     <link rel="icon" type="image/jpeg" href="https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg">
+    <link rel="apple-touch-icon" href="https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg">
     <link rel="apple-touch-icon" sizes="180x180" href="https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -163,16 +167,17 @@
 </head>
 <body class="mf-bg text-gray-900 dark:text-gray-100 min-h-screen font-sans antialiased transition-colors duration-300 pb-28">
 
-    <!-- Splash Screen -->
+    <!-- Splash Screen (เฉพาะตอนเปิดแอป) -->
     <div id="splashScreen" onclick="dismissSplash()" role="button" tabindex="0" aria-label="เข้าสู่ MF Hotel">
         <img
             id="splashLogoImg"
-            src="https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg"
+            src="https://i.ibb.co/spgq9Jbc/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg"
             alt="MF Hotel Splash"
             class="splash-logo-img"
             decoding="sync"
             loading="eager"
             referrerpolicy="no-referrer"
+            onerror="dismissSplash()"
         >
     </div>
 
@@ -238,7 +243,7 @@
         <header class="sticky top-0 z-40 w-full glass-header">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3 min-w-0">
-                    <img id="resortProfileImg" src="https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg" onclick="changeHotelProfileImage()" class="w-10 h-10 rounded-full object-cover border-2 border-gold-500 cursor-pointer shrink-0 shadow-md" alt="MF Hotel Logo" referrerpolicy="no-referrer">
+                    <img id="resortProfileImg" src="https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg" onclick="changeHotelProfileImage()" onerror="this.src=LOGO_URL" class="w-10 h-10 rounded-full object-cover border-2 border-gold-500 cursor-pointer shrink-0 shadow-md" alt="MF Hotel Logo" referrerpolicy="no-referrer">
                     <div class="truncate">
                         <div class="font-serif font-bold text-base sm:text-lg gold-gradient-text truncate">MF Hotel</div>
                         <div id="currentCustomerBadge" class="text-[11px] text-gray-700 dark:text-gray-300 truncate">-</div>
@@ -370,21 +375,13 @@
         </div>
     </div>
 
-    <!-- WhatsApp Fallback Modal -->
-    <div id="waSuccessModal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-        <div class="glass-panel max-w-sm w-full p-6 rounded-3xl text-center space-y-4">
-            <h3 class="text-lg font-serif font-bold text-gray-900 dark:text-white">เปิด WhatsApp เพื่อส่งข้อมูล</h3>
-            <a id="directWaAnchor" href="#" target="_blank" rel="noopener noreferrer" class="block w-full py-3 rounded-2xl bg-emerald-500 text-white font-bold text-sm">เปิด WhatsApp ทันที</a>
-            <button onclick="closeModal('waSuccessModal')" class="text-xs text-gray-600 dark:text-gray-300 underline">ปิดหน้าต่าง</button>
-        </div>
-    </div>
-
     <!-- Toast -->
     <div id="toast" class="fixed bottom-24 right-5 z-50 hidden items-center gap-3 px-4 py-3 rounded-2xl shadow-2xl gold-gradient-bg text-obsidian text-xs font-bold">
         <span id="toastMsg"></span>
     </div>
 
     <script>
+        const SPLASH_LOGO_URL = "https://i.ibb.co/spgq9Jbc/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg";
         const LOGO_URL = "https://i.ibb.co/VcV0zCj0/0645-AA2-F-782-A-42-B5-BDF5-CCD0-D9-CAD994.jpg";
         const WHATSAPP_NUMBER = "8562092424648";
         const UNLOCK_PIN = "010126";
@@ -392,11 +389,11 @@
         const PRICE_2HR_KIP = 150000;
         const PRICE_NIGHT_KIP = 320000;
         const STORAGE_KEYS = {
-            customer: "mf_hotel_customer_v11",
-            properties: "mf_hotel_properties_v11",
-            bookings: "mf_hotel_bookings_v11",
-            theme: "mf_hotel_theme_v11",
-            avatar: "mf_hotel_avatar_v11"
+            customer: "mf_hotel_customer_v13",
+            properties: "mf_hotel_properties_v13",
+            bookings: "mf_hotel_bookings_v13",
+            theme: "mf_hotel_theme_v13",
+            avatar: "mf_hotel_avatar_v13"
         };
 
         let properties = [];
@@ -405,6 +402,7 @@
         let selectedRoom = null;
         let stayType = "2hours";
         let compressedSlipData = "";
+        let slipFileObj = null;
         let secretClickMap = {};
         let toastTimer = null;
         let splashTimer = null;
@@ -700,8 +698,7 @@
                             }).join("")}
                         </div>
                         <div class="flex gap-2">
-                            <a href="${b.waUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs text-center">เปิด WhatsApp</a>
-                            <button onclick="copyBookingSummary('${b.id}')" class="px-3.5 py-2.5 rounded-xl glass-panel text-gray-900 dark:text-white text-xs font-bold">คัดลอก</button>
+                            <button type="button" onclick="copyBookingSummary('${b.id}')" class="flex-1 py-2.5 rounded-xl glass-panel text-gray-900 dark:text-white text-xs font-bold">คัดลอกรายละเอียด</button>
                         </div>
                     </div>
                 `).join("");
@@ -769,6 +766,7 @@
             document.getElementById("slipInput").value = "";
             document.getElementById("slipPreviewImg").classList.add("hidden");
             compressedSlipData = "";
+            slipFileObj = null;
             setStayType("2hours");
             openModal("bookingModal");
         }
@@ -814,12 +812,15 @@
                 const img = new Image();
                 img.onload = () => {
                     const canvas = document.createElement("canvas");
-                    const maxW = 480;
+                    const maxW = 900;
                     const scale = Math.min(1, maxW / img.width);
                     canvas.width = img.width * scale;
                     canvas.height = img.height * scale;
                     canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-                    compressedSlipData = canvas.toDataURL("image/jpeg", 0.7);
+                    compressedSlipData = canvas.toDataURL("image/jpeg", 0.82);
+                    canvas.toBlob(blob => {
+                        if (blob) slipFileObj = new File([blob], "slip-mf-hotel.jpg", { type: "image/jpeg" });
+                    }, "image/jpeg", 0.82);
                     const preview = document.getElementById("slipPreviewImg");
                     preview.src = compressedSlipData;
                     preview.classList.remove("hidden");
@@ -829,61 +830,77 @@
             reader.readAsDataURL(file);
         }
 
-        function processBooking(e) {
+        async function processBooking(e) {
             e.preventDefault();
             if (!selectedRoom || !compressedSlipData) return showToast("กรุณาแนบสลิปก่อนยืนยัน");
-            const prop = properties.find(p => p.id === activePropertyId);
-            const name = document.getElementById("custName").value.trim();
-            const phone = document.getElementById("custPhone").value.trim();
-            selectedRoom.isAvailable = false;
+            const submitBtn = document.getElementById("bookingSubmitBtn");
+            submitBtn.disabled = true;
 
-            let total = 0, detail = "", expiresAt = Date.now() + 2 * 3600 * 1000;
-            if (stayType === "2hours") {
-                total = PRICE_2HR_KIP;
-                detail = `ชั่วคราว 2 ชม. (${document.getElementById("shortCheckInTime").value})`;
-            } else {
-                const inVal = document.getElementById("checkInDate").value;
-                const outVal = document.getElementById("checkOutDate").value;
-                const nights = Math.max(1, Math.round((parseLocalDate(outVal) - parseLocalDate(inVal)) / 86400000));
-                total = nights * PRICE_NIGHT_KIP;
-                const exp = parseLocalDate(outVal);
-                exp.setHours(12, 0, 0, 0);
-                expiresAt = exp.getTime();
-                detail = `ค้างคืน ${nights} คืน (${inVal} ถึง ${outVal})`;
+            try {
+                const prop = properties.find(p => p.id === activePropertyId);
+                const name = document.getElementById("custName").value.trim();
+                const phone = document.getElementById("custPhone").value.trim();
+                selectedRoom.isAvailable = false;
+
+                let total = 0, detail = "", expiresAt = Date.now() + 2 * 3600 * 1000;
+                if (stayType === "2hours") {
+                    total = PRICE_2HR_KIP;
+                    detail = `ชั่วคราว 2 ชม. (${document.getElementById("shortCheckInTime").value})`;
+                } else {
+                    const inVal = document.getElementById("checkInDate").value;
+                    const outVal = document.getElementById("checkOutDate").value;
+                    const nights = Math.max(1, Math.round((parseLocalDate(outVal) - parseLocalDate(inVal)) / 86400000));
+                    total = nights * PRICE_NIGHT_KIP;
+                    const exp = parseLocalDate(outVal);
+                    exp.setHours(12, 0, 0, 0);
+                    expiresAt = exp.getTime();
+                    detail = `ค้างคืน ${nights} คืน (${inVal} ถึง ${outVal})`;
+                }
+                selectedRoom.expiresAt = expiresAt;
+
+                const summaryText = [
+                    "*[จองห้องพัก - MF Hotel]*",
+                    `บ้านพัก: ${prop?.name || "-"}`,
+                    `ห้อง: ${selectedRoom.title}`,
+                    `ผู้จอง: ${name} (${phone})`,
+                    `ประเภท: ${detail}`,
+                    `ยอดรวม: ${total.toLocaleString()} ₭`
+                ].join("\n");
+
+                bookings.unshift({
+                    id: `BK-${Date.now()}`,
+                    propertyId: prop.id,
+                    propertyName: prop.name,
+                    roomId: selectedRoom.id,
+                    roomTitle: selectedRoom.title,
+                    amenities: selectedRoom.amenities || ["น้ำดื่ม", "Free Wi-Fi"],
+                    detail, total, expiresAt,
+                    status: "active", statusText: "กำลังเข้าพัก"
+                });
+
+                saveState();
+                updateAccountBadge();
+                closeModal("bookingModal");
+                switchTab("account");
+
+                if (slipFileObj && navigator.canShare && navigator.canShare({ files: [slipFileObj] })) {
+                    try {
+                        await navigator.share({ text: summaryText, files: [slipFileObj] });
+                        showToast("ส่งข้อมูลและรูปสลิปเรียบร้อยแล้ว");
+                        return;
+                    } catch (err) {
+                        if (err && err.name === "AbortError") {
+                            showToast("บันทึกการจองแล้ว (ยกเลิกการแชร์)");
+                            return;
+                        }
+                    }
+                }
+
+                navigator.clipboard?.writeText(summaryText).catch(() => {});
+                showToast("บันทึกการจองและคัดลอกข้อมูลแล้ว (แนบรูปสลิปในแชทได้เลย)");
+            } finally {
+                submitBtn.disabled = false;
             }
-            selectedRoom.expiresAt = expiresAt;
-
-            const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent([
-                "*[จองห้องพัก - MF Hotel]*",
-                `บ้านพัก: ${prop?.name || "-"}`,
-                `ห้อง: ${selectedRoom.title}`,
-                `ผู้จอง: ${name} (${phone})`,
-                `ประเภท: ${detail}`,
-                `ยอดรวม: ${total.toLocaleString()} ₭`
-            ].join("\n"))}`;
-
-            bookings.unshift({
-                id: `BK-${Date.now()}`,
-                propertyId: prop.id,
-                propertyName: prop.name,
-                roomId: selectedRoom.id,
-                roomTitle: selectedRoom.title,
-                amenities: selectedRoom.amenities || ["น้ำดื่ม", "Free Wi-Fi"],
-                detail, total, expiresAt, waUrl,
-                status: "active", statusText: "กำลังเข้าพัก"
-            });
-
-            saveState();
-            updateAccountBadge();
-            closeModal("bookingModal");
-            renderRooms();
-
-            const win = window.open(waUrl, "_blank", "noopener,noreferrer");
-            if (!win) {
-                document.getElementById("directWaAnchor").href = waUrl;
-                openModal("waSuccessModal");
-            }
-            showToast(`ย้าย ${selectedRoom.title} ไปที่บัญชีลูกค้าแล้ว`);
         }
 
         function tickCountdowns() {
@@ -948,6 +965,7 @@
 
         window.addEventListener("DOMContentLoaded", () => {
             const splashImg = document.getElementById("splashLogoImg");
+            if (splashImg) splashImg.src = SPLASH_LOGO_URL;
             if (splashImg && splashImg.complete) {
                 armSplashDismiss();
             } else if (splashImg) {
